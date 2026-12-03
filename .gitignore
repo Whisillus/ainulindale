@@ -1,0 +1,9 @@
+# C++ build directories
+/build/
+/cmake-build-*/
+
+# Python environment and generated caches
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
