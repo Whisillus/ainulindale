@@ -7,3 +7,6 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Local project memory
+/.arthur.md
