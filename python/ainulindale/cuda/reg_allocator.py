@@ -1,27 +1,8 @@
-from dataclasses import dataclass
-from enum import Enum
-from typing import ClassVar
-
-
-class RegisterType(Enum):
-    PRED = "pred"
-    B32 = "b32"
-    B64 = "b64"
-
-
-@dataclass
-class RegisterCountDeclaration:
-    prefixes: ClassVar[dict[RegisterType, str]] = {
-        RegisterType.PRED: "p",
-        RegisterType.B32: "r",
-        RegisterType.B64: "rd",
-    }
-
-    type: RegisterType
-    count: int
-
-    def render(self) -> str:
-        return f".reg .{self.type.value} %{self.prefixes[self.type]}<{self.count}>;\n"
+from ainulindale.cuda.registers import (
+    RegisterCountDeclaration,
+    Registers,
+    RegisterType,
+)
 
 
 class RegisterAllocator:
@@ -31,8 +12,14 @@ class RegisterAllocator:
             for reg_type in RegisterType
         }
 
-    def alloc(self, reg_type: RegisterType, count: int) -> None:
-        self._declarations[reg_type].count = count
+    def alloc(self, reg_type: RegisterType, count: int) -> Registers:
+        if count <= 0:
+            raise ValueError(f"register count must be positive, got {count!r}")
+        declaration = self._declarations[reg_type]
+        start = declaration.count
+        registers = Registers(type=reg_type, indices=list(range(start, start + count)))
+        declaration.count += count
+        return registers
 
     def render(self) -> str:
         return "".join(
