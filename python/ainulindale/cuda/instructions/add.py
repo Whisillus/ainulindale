@@ -1,28 +1,40 @@
 from dataclasses import dataclass
+from typing import ClassVar
 
 from ainulindale.arch import Arch
 from ainulindale.cuda.instructions.base import Instruction
-from ainulindale.cuda.registers import Registers, RegisterType
+from ainulindale.cuda.instructions.common import DataType
+from ainulindale.cuda.registers import Registers
 
 
 @dataclass
-class AddF32(Instruction):
+class Add(Instruction):
+    supported_dtypes: ClassVar[frozenset[DataType]] = frozenset(
+        {DataType.S32, DataType.U32, DataType.S64, DataType.U64, DataType.F32}
+    )
+
     arch: Arch
+    dtype: DataType
     dst: Registers
     lhs: Registers
     rhs: Registers
 
     def __post_init__(self) -> None:
         if self.arch.kind is not Arch.Kind.SM:
-            raise ValueError(f"AddF32 requires an SM target, got {self.arch.kind!r}")
+            raise ValueError(f"Add requires an SM target, got {self.arch.kind!r}")
+        if self.dtype not in self.supported_dtypes:
+            raise ValueError(f"Add does not support dtype {self.dtype!r}")
+        expected_reg = self.dtype.register_type
         if any(
-            registers.type is not RegisterType.B32
+            registers.type is not expected_reg
             for registers in (self.dst, self.lhs, self.rhs)
         ):
-            raise ValueError("AddF32 requires B32 destination and source registers")
+            raise ValueError(
+                f"Add.{self.dtype.value} requires {expected_reg.name} registers"
+            )
         if any(len(registers) != 1 for registers in (self.dst, self.lhs, self.rhs)):
             raise ValueError(
-                "AddF32 requires single-register operands, got "
+                "Add requires single-register operands, got "
                 f"dst={len(self.dst)}, lhs={len(self.lhs)}, rhs={len(self.rhs)}"
             )
 
@@ -35,4 +47,7 @@ class AddF32(Instruction):
         return (self.lhs, self.rhs)
 
     def render(self) -> str:
-        return f"add.f32 {self.dst.render()}, {self.lhs.render()}, {self.rhs.render()};"
+        return (
+            f"add.{self.dtype.value} "
+            f"{self.dst.render()}, {self.lhs.render()}, {self.rhs.render()};"
+        )
