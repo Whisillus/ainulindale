@@ -21,6 +21,7 @@ class Cvta(Instruction):
     to: bool = False
 
     def __post_init__(self) -> None:
+        super().__post_init__()
         if self.arch.kind is not Arch.Kind.SM:
             raise ValueError(f"Cvta requires an SM target, got {self.arch.kind!r}")
         if self.space is not StateSpace.GLOBAL:
@@ -45,10 +46,10 @@ class Cvta(Instruction):
         return (self.dst,)
 
     @property
-    def reads(self) -> tuple[Registers, ...]:
+    def operand_reads(self) -> tuple[Registers, ...]:
         return (self.src,)
 
-    def render(self) -> str:
+    def render_op(self) -> str:
         direction = ".to" if self.to else ""
         return (
             f"cvta{direction}.{self.space.value}.{self.dtype.value} "

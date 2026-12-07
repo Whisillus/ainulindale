@@ -20,6 +20,7 @@ class Add(Instruction):
     rhs: Registers
 
     def __post_init__(self) -> None:
+        super().__post_init__()
         if self.arch.kind is not Arch.Kind.SM:
             raise ValueError(f"Add requires an SM target, got {self.arch.kind!r}")
         if self.dtype not in self.supported_dtypes:
@@ -43,10 +44,10 @@ class Add(Instruction):
         return (self.dst,)
 
     @property
-    def reads(self) -> tuple[Registers, ...]:
+    def operand_reads(self) -> tuple[Registers, ...]:
         return (self.lhs, self.rhs)
 
-    def render(self) -> str:
+    def render_op(self) -> str:
         return (
             f"add.{self.dtype.value} "
             f"{self.dst.render()}, {self.lhs.render()}, {self.rhs.render()};"

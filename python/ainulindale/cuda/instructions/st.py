@@ -15,6 +15,7 @@ class St(Instruction):
     value: Registers
 
     def __post_init__(self) -> None:
+        super().__post_init__()
         if self.arch.kind is not Arch.Kind.SM:
             raise ValueError(f"St requires an SM target, got {self.arch.kind!r}")
         if self.space is not StateSpace.GLOBAL:
@@ -37,10 +38,10 @@ class St(Instruction):
         return ()
 
     @property
-    def reads(self) -> tuple[Registers, ...]:
+    def operand_reads(self) -> tuple[Registers, ...]:
         return (self.addr, self.value)
 
-    def render(self) -> str:
+    def render_op(self) -> str:
         return (
             f"st.{self.space.value}.{self.dtype.value} "
             f"[{self.addr.render()}], {self.value.render()};"

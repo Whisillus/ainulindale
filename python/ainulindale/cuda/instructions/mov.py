@@ -14,6 +14,7 @@ class Mov(Instruction):
     src: Registers | SpecialRegister
 
     def __post_init__(self) -> None:
+        super().__post_init__()
         if self.arch.kind is not Arch.Kind.SM:
             raise ValueError(f"Mov requires an SM target, got {self.arch.kind!r}")
         if not isinstance(self.dtype, DataType):
@@ -46,12 +47,12 @@ class Mov(Instruction):
         return (self.dst,)
 
     @property
-    def reads(self) -> tuple[Registers | str, ...]:
+    def operand_reads(self) -> tuple[Registers | str, ...]:
         if isinstance(self.src, SpecialRegister):
             return (self.src.value,)
         return (self.src,)
 
-    def render(self) -> str:
+    def render_op(self) -> str:
         src = (
             self.src.value
             if isinstance(self.src, SpecialRegister)

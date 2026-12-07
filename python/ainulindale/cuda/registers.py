@@ -7,14 +7,26 @@ from typing import ClassVar, Iterator
 
 class RegisterType(Enum):
     PRED = "pred"
+    B16 = "b16"
     B32 = "b32"
     B64 = "b64"
+
+    @property
+    def bit_width(self) -> int | None:
+        if self is RegisterType.B16:
+            return 16
+        if self is RegisterType.B32:
+            return 32
+        if self is RegisterType.B64:
+            return 64
+        return None
 
 
 @dataclass
 class RegisterCountDeclaration:
     prefixes: ClassVar[dict[RegisterType, str]] = {
         RegisterType.PRED: "p",
+        RegisterType.B16: "rs",
         RegisterType.B32: "r",
         RegisterType.B64: "rd",
     }
@@ -33,7 +45,9 @@ class Registers:
 
     def __post_init__(self) -> None:
         if any(index < 0 for index in self.indices):
-            raise ValueError(f"register indices must be non-negative, got {self.indices!r}")
+            raise ValueError(
+                f"register indices must be non-negative, got {self.indices!r}"
+            )
 
     def __len__(self) -> int:
         return len(self.indices)

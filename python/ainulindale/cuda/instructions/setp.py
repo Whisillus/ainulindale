@@ -24,6 +24,7 @@ class Setp(Instruction):
     rhs: Registers
 
     def __post_init__(self) -> None:
+        super().__post_init__()
         if self.arch.kind is not Arch.Kind.SM:
             raise ValueError(f"Setp requires an SM target, got {self.arch.kind!r}")
         if not isinstance(self.cmp, CompareOp):
@@ -55,10 +56,10 @@ class Setp(Instruction):
         return (self.dst,)
 
     @property
-    def reads(self) -> tuple[Registers, ...]:
+    def operand_reads(self) -> tuple[Registers, ...]:
         return (self.lhs, self.rhs)
 
-    def render(self) -> str:
+    def render_op(self) -> str:
         return (
             f"setp.{self.cmp.value}.{self.dtype.value} "
             f"{self.dst.render()}, {self.lhs.render()}, {self.rhs.render()};"

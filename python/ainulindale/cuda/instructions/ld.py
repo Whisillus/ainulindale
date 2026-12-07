@@ -15,6 +15,7 @@ class Ld(Instruction):
     src: Registers | str
 
     def __post_init__(self) -> None:
+        super().__post_init__()
         if self.arch.kind is not Arch.Kind.SM:
             raise ValueError(f"Ld requires an SM target, got {self.arch.kind!r}")
         if not isinstance(self.space, StateSpace):
@@ -47,9 +48,9 @@ class Ld(Instruction):
         return (self.dst,)
 
     @property
-    def reads(self) -> tuple[Registers | str, ...]:
+    def operand_reads(self) -> tuple[Registers | str, ...]:
         return (self.src,)
 
-    def render(self) -> str:
+    def render_op(self) -> str:
         src = self.src.render() if isinstance(self.src, Registers) else self.src
         return f"ld.{self.space.value}.{self.dtype.value} {self.dst.render()}, [{src}];"

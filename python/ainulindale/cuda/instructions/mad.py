@@ -27,6 +27,7 @@ class Mad(Instruction):
     c: Registers
 
     def __post_init__(self) -> None:
+        super().__post_init__()
         if self.arch.kind is not Arch.Kind.SM:
             raise ValueError(f"Mad requires an SM target, got {self.arch.kind!r}")
         if self.mode not in self.supported_dtypes:
@@ -54,10 +55,10 @@ class Mad(Instruction):
         return (self.dst,)
 
     @property
-    def reads(self) -> tuple[Registers, ...]:
+    def operand_reads(self) -> tuple[Registers, ...]:
         return (self.a, self.b, self.c)
 
-    def render(self) -> str:
+    def render_op(self) -> str:
         return (
             f"mad.{self.mode.value}.{self.dtype.value} {self.dst.render()}, "
             f"{self.a.render()}, {self.b.render()}, {self.c.render()};"

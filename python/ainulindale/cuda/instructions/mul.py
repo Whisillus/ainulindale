@@ -26,6 +26,7 @@ class Mul(Instruction):
     rhs: Registers | int
 
     def __post_init__(self) -> None:
+        super().__post_init__()
         if self.arch.kind is not Arch.Kind.SM:
             raise ValueError(f"Mul requires an SM target, got {self.arch.kind!r}")
         if self.mode not in self.supported_dtypes:
@@ -59,12 +60,12 @@ class Mul(Instruction):
         return (self.dst,)
 
     @property
-    def reads(self) -> tuple[Registers, ...]:
+    def operand_reads(self) -> tuple[Registers, ...]:
         if isinstance(self.rhs, Registers):
             return (self.lhs, self.rhs)
         return (self.lhs,)
 
-    def render(self) -> str:
+    def render_op(self) -> str:
         rhs = self.rhs.render() if isinstance(self.rhs, Registers) else str(self.rhs)
         return (
             f"mul.{self.mode.value}.{self.dtype.value} "
